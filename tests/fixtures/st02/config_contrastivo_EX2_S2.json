@@ -1,0 +1,165 @@
+{
+  "fleets": [
+    {
+      "name": "fleet1",
+      "password": "<REEMPLAZAR>",
+      "class": "simfleet.common.lib.fleet.models.logisticfleetmanager.LogisticFleetManagerAgent",
+      "fleet_type": "logistic"
+    }
+  ],
+  "transports": [
+    {
+      "class": "simfleet.common.lib.transports.models.taxi.TaxiAgent",
+      "position": [
+        39.45595662190945,
+        -0.4075571424938431
+      ],
+      "name": "transport1",
+      "speed": 830,
+      "osrm_profile": "driving",
+      "fleet_type": "logistic",
+      "icon": "truck",
+      "password": "<REEMPLAZAR>",
+      "optional": {
+        "fleet": "fleet1@localhost",
+        "educational_workload": true
+      }
+    },
+    {
+      "class": "simfleet.common.lib.transports.models.taxi.TaxiAgent",
+      "position": [
+        39.45202882438673,
+        -0.356938756887331
+      ],
+      "name": "transport2",
+      "speed": 830,
+      "osrm_profile": "driving",
+      "fleet_type": "logistic",
+      "icon": "truck",
+      "password": "<REEMPLAZAR>",
+      "optional": {
+        "fleet": "fleet1@localhost",
+        "educational_workload": true
+      }
+    }
+  ],
+  "customers": [
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45595662190945,
+        -0.4075571424938431
+      ],
+      "name": "customer1",
+      "fleet_type": "logistic",
+      "delay": 10,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45709816229698,
+        -0.37503269162034136
+      ]
+    },
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45709816229698,
+        -0.37503269162034136
+      ],
+      "name": "customer2",
+      "fleet_type": "logistic",
+      "delay": 90,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45595662190945,
+        -0.4075571424938431
+      ]
+    },
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45595662190945,
+        -0.4075571424938431
+      ],
+      "name": "customer3",
+      "fleet_type": "logistic",
+      "delay": 170,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45709816229698,
+        -0.37503269162034136
+      ]
+    },
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45709816229698,
+        -0.37503269162034136
+      ],
+      "name": "customer4",
+      "fleet_type": "logistic",
+      "delay": 250,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45595662190945,
+        -0.4075571424938431
+      ]
+    },
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45595662190945,
+        -0.4075571424938431
+      ],
+      "name": "customer5",
+      "fleet_type": "logistic",
+      "delay": 330,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45709816229698,
+        -0.37503269162034136
+      ]
+    },
+    {
+      "class": "simfleet.common.lib.customers.models.taxicustomer.TaxiCustomerAgent",
+      "position": [
+        39.45709816229698,
+        -0.37503269162034136
+      ],
+      "name": "customer6",
+      "fleet_type": "logistic",
+      "delay": 410,
+      "icon": "package",
+      "password": "<REEMPLAZAR>",
+      "destination": [
+        39.45595662190945,
+        -0.4075571424938431
+      ]
+    }
+  ],
+  "stations": [],
+  "stops": [],
+  "lines": [],
+  "vehicles": [],
+  "simulation_name": "valencia_contrastivo",
+  "max_time": 510,
+  "coords": [
+    39.469707,
+    -0.376335
+  ],
+  "zoom": 12,
+  "transport_strategy": "simfleet.common.lib.transports.strategies.taxi.FSMTaxiBehaviour",
+  "customer_strategy": "simfleet.common.lib.customers.strategies.taxicustomer.AcceptFirstRequestBehaviour",
+  "fleetmanager_strategy": "simfleet.common.lib.fleet.strategies.logisticfleetmanager.MinimumWorkloadRequestBehaviour",
+  "mobility_metrics": "simfleet.metrics.lib.mobilitystatistics.MobilityStatisticsClass",
+  "route_host": "http://router.project-osrm.org/",
+  "fleetmanager_name": "fleetmanager",
+  "fleetmanager_password": "<REEMPLAZAR>",
+  "host": "localhost",
+  "http_port": 9000,
+  "http_ip": "localhost"
+}
