@@ -1,0 +1,34 @@
+# PyCharm
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Local scenarios, results and databases
+/data/
+/validation-data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated distributions
+build/
+dist/
+*.toc
+*.zip
+
+# ZIP fixtures required by the test suite
+!tests/fixtures/**/*.zip
