@@ -12,6 +12,7 @@ from .storage import Storage, utc_now
 
 
 CREATE_NEW_PROCESS_GROUP = 0x00000200
+CREATE_NO_WINDOW = 0x08000000
 TERMINAL_STATES = {"completed", "failed", "stopped"}
 
 
@@ -55,6 +56,8 @@ class SimulationManager:
             }
             if os.name == "nt":
                 kwargs["creationflags"] = CREATE_NEW_PROCESS_GROUP
+                if getattr(sys, "frozen", False):
+                    kwargs["creationflags"] |= CREATE_NO_WINDOW
             else:
                 kwargs["start_new_session"] = True
 

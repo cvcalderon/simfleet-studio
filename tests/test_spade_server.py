@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from simfleet_web.spade_server import SpadeServerController
-from simfleet_web.runner import SimulationManager
+from simfleet_web.runner import CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW, SimulationManager
+from simfleet_web.configuration import default_config
+from simfleet_web.storage import Storage
 
 
 class FakeProcess:
@@ -30,6 +33,21 @@ class FakeProcess:
 
 
 class SpadeServerControllerTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows process flags are required")
+    def test_frozen_simulation_starts_without_console_window(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            manager = SimulationManager(Storage(Path(directory)))
+            with patch.object(sys, "frozen", True, create=True), \
+                 patch.object(SimulationManager, "_command", return_value=["worker.exe"]), \
+                 patch("simfleet_web.runner.subprocess.Popen", return_value=FakeProcess()) as popen, \
+                 patch("simfleet_web.runner.threading.Thread.start"):
+                manager.start(default_config())
+            self.assertEqual(
+                CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW,
+                popen.call_args.kwargs["creationflags"],
+            )
+            self.assertEqual(popen.call_args.kwargs["stderr"], subprocess.STDOUT)
+
     def test_frozen_application_uses_spade_worker(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
