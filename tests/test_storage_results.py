@@ -148,7 +148,7 @@ class StorageAndResultsTests(unittest.TestCase):
             self.assertEqual("Manual scenario", loaded["project_name"])
             self.assertEqual("Madrid delivery", loaded["scenario_name"])
 
-    def test_frozen_application_is_not_supported_yet(self) -> None:
+    def test_frozen_application_uses_simfleet_worker(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             package_dir = Path(directory)
             original_frozen = getattr(sys, "frozen", None)
@@ -157,8 +157,10 @@ class StorageAndResultsTests(unittest.TestCase):
                 sys.frozen = True
                 sys.executable = str(package_dir / "SimFleetStudio.exe")
                 config_path = package_dir / "config.json"
-                with self.assertRaisesRegex(RuntimeError, "not yet supported"):
-                    SimulationManager._command(config_path)
+                self.assertEqual(
+                    [str(package_dir.resolve() / "SimFleetWorker.exe"), "simfleet", "--autorun", "-c", str(config_path)],
+                    SimulationManager._command(config_path),
+                )
             finally:
                 sys.executable = original_executable
                 if original_frozen is None:

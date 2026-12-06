@@ -54,7 +54,8 @@ class SpadeServerController:
 
     def resolve_command(self) -> list[str] | None:
         if getattr(sys, "frozen", False):
-            return None
+            worker = Path(sys.executable).resolve().parent / "SimFleetWorker.exe"
+            return [str(worker), "spade", "run", "--host", "localhost"]
         try:
             if importlib.util.find_spec("spade.cli") is None:
                 return None

@@ -30,6 +30,17 @@ class FakeProcess:
 
 
 class SpadeServerControllerTests(unittest.TestCase):
+    def test_frozen_application_uses_spade_worker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            controller = SpadeServerController(root, root)
+            with patch.object(sys, "frozen", True, create=True), \
+                 patch.object(sys, "executable", str(root / "SimFleetStudio.exe")):
+                self.assertEqual(
+                    [str(root.resolve() / "SimFleetWorker.exe"), "spade", "run", "--host", "localhost"],
+                    controller.resolve_command(),
+                )
+
     def test_command_uses_current_python_and_localhost(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             controller = SpadeServerController(Path(directory), Path(directory))

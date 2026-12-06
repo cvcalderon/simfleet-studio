@@ -160,7 +160,8 @@ class SimulationManager:
     @staticmethod
     def _command(config_path: Path) -> list[str]:
         if getattr(sys, "frozen", False):
-            raise RuntimeError("Packaged execution is not yet supported by this source version.")
+            worker = Path(sys.executable).resolve().parent / "SimFleetWorker.exe"
+            return [str(worker), "simfleet", "--autorun", "-c", str(config_path)]
         try:
             __import__("simfleet")
         except ImportError as exc:
