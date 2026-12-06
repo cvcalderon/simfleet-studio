@@ -13,6 +13,8 @@ venv/
 # Local scenarios, results and databases
 /data/
 /validation-data/
+/simfleet-studio/data/
+/simfleet-studio/validation-data/
 *.db
 *.db-shm
 *.db-wal
@@ -32,3 +34,4 @@ dist/
 
 # ZIP fixtures required by the test suite
 !tests/fixtures/**/*.zip
+!simfleet-studio/tests/fixtures/**/*.zip
