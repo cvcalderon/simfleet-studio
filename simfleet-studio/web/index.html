@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimFleet Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <p class="eyebrow">Multi-agent simulator</p>
+      <h1>SimFleet Studio</h1>
+    </div>
+    <div class="header-actions">
+      <label class="button on-dark file-button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>
+        Import JSON
+        <input id="import-file" type="file" accept=".json,application/json">
+      </label>
+      <button id="export-project" class="button on-dark">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
+        Export JSON
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <section class="panel project-panel">
+        <div class="panel-heading">
+          <h2>Scenario editor</h2>
+          <span id="save-state" class="status-dot">Unsaved</span>
+        </div>
+        <button id="new-project" class="button ghost full">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          New scenario
+        </button>
+        <label>
+          Scenario
+          <select id="project-select">
+            <option value="">New scenario</option>
+          </select>
+        </label>
+        <label>
+          Project name
+          <input id="project-name" class="text-sans">
+        </label>
+        <div class="project-actions">
+          <button id="delete-project" class="button danger" disabled>Delete</button>
+          <button id="save-project" class="button primary">Save</button>
+        </div>
+        <p class="note">The predefined scenario is protected. Select New scenario to create an editable copy.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Simulation</h2>
+        </div>
+        <label>
+          Name
+          <input id="simulation-name">
+        </label>
+        <label>
+          Maximum time (simulated min)
+          <input id="max-time" type="number" min="0" step="any">
+        </label>
+        <label>
+          Fleet strategy
+          <select id="fleet-strategy"></select>
+        </label>
+        <div id="epsilon-controls" class="inset" hidden>
+          <label class="epsilon-check"><input id="epsilon-time-enabled" type="checkbox" checked> Enable time constraint</label>
+          <label>Time tolerance (simulated min)
+            <input id="epsilon-time" type="number" min="0" step="any">
+          </label>
+          <label>Workload tolerance (simulated min)
+            <input id="epsilon-workload" type="number" min="0" step="any">
+          </label>
+          <p class="note">Zero is a strict tolerance; disabling time removes the time filter.</p>
+        </div>
+        <p class="note">1 simulated minute = 4.3 execution seconds.</p>
+        <details class="advanced">
+          <summary>Advanced configuration</summary>
+          <div class="field-grid">
+            <label>
+              HTTP port
+              <input id="http-port" type="number" min="1" max="65535">
+            </label>
+            <label>
+              Zoom
+              <input id="zoom" type="number" min="1" max="20">
+            </label>
+          </div>
+          <label>
+            Host
+            <input id="host">
+          </label>
+          <label>
+            Route host
+            <input id="route-host">
+          </label>
+          <button id="edit-json" class="button ghost full">Edit full JSON</button>
+        </details>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab active" data-tab="map">Map and agents</button>
+        <button class="tab" data-tab="run">Execution</button>
+        <button class="tab" data-tab="results">Results</button>
+      </nav>
+
+      <section id="tab-map" class="tab-content active">
+        <section class="panel map-card">
+          <div class="city-toolbar">
+            <label class="search-field">
+              <span class="visually-hidden">City</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+              <input id="city-query" class="text-sans" type="search" placeholder="Search for a city">
+            </label>
+            <button id="locate-city" class="button primary">Locate city</button>
+            <span id="map-coords" class="map-coords" aria-live="off"></span>
+          </div>
+          <div id="map"></div>
+          <div class="map-toolbar">
+            <div class="map-tools">
+              <button id="bbox-origin" class="button ghost compact">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+                Define origin
+              </button>
+              <button id="bbox-destination" class="button ghost compact">
+                <svg class="icon icon-accent" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+                Define destination
+              </button>
+              <button id="bbox-clear" class="button ghost compact">Clear areas</button>
+            </div>
+            <div class="map-legend">
+              <span><i class="legend origin"></i>Origin</span>
+              <span><i class="legend destination"></i>Destination</span>
+              <span class="mono" title="Customer markers show destinations. Click a marker to see names.">T = transports · C = customer destinations</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="agent-grid">
+          <section class="panel agent-panel">
+            <div class="panel-heading">
+              <h2>Transports <span id="transport-count" class="count">0</span></h2>
+              <span id="transport-routing-hint" class="heading-meta mono"></span>
+            </div>
+            <div class="generator-grid">
+              <label>Prefix <input id="transport-prefix" value="transport"></label>
+              <label>Quantity <input id="transport-quantity" type="number" min="1" value="2"></label>
+              <label>Transport type
+                <select id="transport-type"></select>
+              </label>
+              <label>Speed (km/h) <select id="transport-speed"></select></label>
+              <label>Placement
+                <select id="transport-placement">
+                  <option value="center">Center</option>
+                  <option value="random">Random</option>
+                </select>
+              </label>
+            </div>
+            <p id="transport-routing-note" class="note routing-note" hidden></p>
+            <button id="add-transports" class="button primary full">Create transports</button>
+            <div id="transport-list" class="agent-list"></div>
+          </section>
+
+          <section class="panel agent-panel">
+            <div class="panel-heading">
+              <h2>Customers <span id="customer-count" class="count accent">0</span></h2>
+              <span class="heading-meta">Origin + destination required</span>
+            </div>
+            <div class="generator-grid">
+              <label>Prefix <input id="customer-prefix" value="customer"></label>
+              <label>Quantity <input id="customer-quantity" type="number" min="1" value="6"></label>
+              <label>Delay (simulated min) <input id="customer-delay" type="number" min="0" step="any" value="5"></label>
+              <label>Placement
+                <select id="customer-placement">
+                  <option value="center">Center</option>
+                  <option value="random">Random</option>
+                </select>
+              </label>
+            </div>
+            <button id="add-customers" class="button primary full">Create customers</button>
+            <div id="customer-list" class="agent-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="tab-run" class="tab-content">
+        <section class="panel spade-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>SPADE server</h2>
+              <p class="subtitle">Start or stop the local SPADE server before running scenarios.</p>
+            </div>
+            <span id="spade-status" class="run-status idle">Checking</span>
+          </div>
+          <div class="spade-control-grid">
+            <div class="spade-status-summary">
+              <span id="spade-status-icon" class="spade-status-icon"></span>
+              <div>
+                <span class="field-label">Server status</span>
+                <strong id="spade-status-text">Checking...</strong>
+              </div>
+            </div>
+            <div class="spade-uptime">
+              <span class="field-label">Running time</span>
+              <strong id="spade-uptime" class="mono">0 seconds</strong>
+            </div>
+            <div class="spade-actions">
+              <button id="start-spade" class="button secondary" type="button" disabled>Start server</button>
+              <button id="stop-spade" class="button danger" type="button" disabled>Stop server</button>
+            </div>
+          </div>
+          <p id="spade-runner-note" class="runner-note mono">Checking SPADE runner...</p>
+        </section>
+        <div class="run-layout">
+          <section class="panel run-summary">
+            <div class="panel-heading">
+              <h2>Run scenario</h2>
+            </div>
+            <p class="subtitle">The configuration is copied to an isolated run directory before SimFleet starts.</p>
+            <div id="validation-summary" class="validation-summary neutral">
+              The scenario has not been validated yet.
+            </div>
+            <div class="run-actions">
+              <button id="validate-config" class="button ghost">Validate</button>
+              <button id="start-run" class="button primary">Run</button>
+              <button id="stop-run" class="button danger" disabled>Stop</button>
+            </div>
+            <a id="viewer-link" class="button viewer disabled" href="#" target="_blank" rel="noopener">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>
+              Open SimFleet viewer
+            </a>
+          </section>
+          <section class="panel console-panel">
+            <div class="panel-heading">
+              <h2>Logs</h2>
+              <span id="run-status" class="run-status idle">Idle</span>
+            </div>
+            <pre id="run-log">Waiting for a run...</pre>
+          </section>
+        </div>
+        <section class="panel history-panel">
+          <div class="panel-heading">
+            <h2>Recent runs</h2>
+            <div class="history-actions">
+              <button id="delete-selected-run" class="button compact ghost-danger" disabled>Delete selected</button>
+              <button id="delete-all-runs" class="button compact danger" disabled>Delete all</button>
+            </div>
+          </div>
+          <div id="run-history" class="history-list"></div>
+        </section>
+      </section>
+
+      <section id="tab-results" class="tab-content">
+        <section class="panel results-header">
+          <div class="results-heading">
+            <h2 id="results-title">Run results</h2>
+            <p id="results-run-meta" class="results-run-meta mono">Select a run to view its results.</p>
+          </div>
+          <div class="results-downloads">
+            <button id="download-results" class="button primary" disabled>
+              <span class="icon-mask icon-table" aria-hidden="true"></span>
+              <span>Download Excel</span>
+            </button>
+            <button id="download-archive" class="button ghost" disabled>
+              <span class="icon-mask icon-folder" aria-hidden="true"></span>
+              <span>Download ZIP</span>
+            </button>
+          </div>
+        </section>
+        <div id="results-notice" class="panel result-notice" role="status" aria-live="polite">Select a run from Execution to view its results.</div>
+        <div id="educational-results" hidden>
+          <p id="results-context" class="results-context"></p>
+          <div id="metrics-cards" class="metrics-grid"></div>
+          <div class="results-charts">
+            <section class="panel chart-panel" aria-labelledby="g01-title">
+              <h2 id="g01-title">G01 · Accumulated workload evolution</h2>
+              <p class="chart-copy">Completed pickup and delivery movements, by transport.</p>
+              <div id="g01-controls" class="chart-controls" role="group" aria-label="Visible transports"></div>
+              <div id="g01-plot" class="chart-plot"></div>
+              <p id="g01-note" class="chart-copy"></p>
+            </section>
+            <section class="panel chart-panel" aria-labelledby="g02-title">
+              <h2 id="g02-title">G02 · Estimated pickup time vs. observed workload</h2>
+              <p class="chart-copy">Valid candidate observations before policy constraints.</p>
+              <div id="g02-controls" class="stat-controls"></div>
+              <div id="g02-plot" class="chart-plot"></div>
+              <div id="g02-legend" class="chart-controls chart-legend"></div>
+              <p id="g02-note" class="chart-copy"></p>
+            </section>
+          </div>
+          <section class="panel reference-panel" aria-labelledby="reference-title">
+            <h2 id="reference-title">Tolerance reference values</h2>
+            <p class="chart-copy">Differences between the fastest and least-loaded alternatives in the same decision.</p>
+            <div id="tolerance-results" class="table-wrap"></div>
+            <p id="tolerance-note" class="chart-copy"></p>
+          </section>
+          <p class="footnote">Detailed transport and customer results are available in the Excel report. All displayed operational times are in simulated minutes; 1 simulated minute = 4.3 execution seconds.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="new-scenario-dialog">
+    <form id="new-scenario-form" class="dialog-card">
+      <div class="panel-heading">
+        <h2>New scenario</h2>
+      </div>
+      <label>Scenario name <input id="new-scenario-name" class="text-sans" maxlength="120" required></label>
+      <fieldset>
+        <legend>Starting point</legend>
+        <label><input type="radio" name="scenario-template" value="blank" checked> Blank scenario</label>
+        <label><input type="radio" name="scenario-template" value="predefined"> Predefined Valencia scenario</label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button id="cancel-new-scenario" type="button" class="button ghost">Cancel</button>
+        <button type="submit" class="button primary">Create scenario</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="json-dialog">
+    <form method="dialog" class="dialog-card">
+      <div class="panel-heading">
+        <div>
+          <h2>JSON configuration</h2>
+          <p class="subtitle">Advanced editing of the complete scenario.</p>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <textarea id="json-editor" spellcheck="false"></textarea>
+      <p id="json-error" class="error-text"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="button ghost">Cancel</button>
+        <button id="apply-json" value="default" class="button primary">Apply changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="city-fallback-dialog">
+    <form method="dialog" class="dialog-card fallback-card">
+      <div class="fallback-warning">
+        <span class="warning-mark">!</span>
+        <div>
+          <h2>Choose a city from the local catalog</h2>
+          <p class="subtitle">
+            The public geocoding service could not locate the city. You can
+            continue with one of the available offline locations.
+          </p>
+        </div>
+      </div>
+      <label>
+        Country
+        <select id="fallback-country"></select>
+      </label>
+      <label>
+        City
+        <select id="fallback-city"></select>
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="button ghost">Cancel</button>
+        <button id="apply-fallback-city" value="default" class="button primary">Use selected city</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
