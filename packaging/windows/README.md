@@ -60,6 +60,36 @@ unless `SIMFLEET_WEB_DATA` is set.
 
 ## NSIS Installer
 
-The NSIS installer script and its build instructions are not yet available.
-They will be added after the installer has been implemented and tested.
-The existing PyInstaller build is a test distribution, not an installer.
+The NSIS script produces the Windows x64 0.1.0 installer. It uses the
+previously built PyInstaller directory and requires NSIS 3.13. From the
+repository root in PowerShell, with `$buildRoot` set as above:
+
+```powershell
+$nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+$dist = Join-Path $buildRoot 'dist\SimFleetStudio'
+$outputDir = Join-Path $buildRoot 'installer'
+New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
+$setup = Join-Path $outputDir 'SimFleetStudio-0_1_0-Windows-x64-Setup.exe'
+& $nsis "/DSTUDIO_DIST=$dist" "/DSETUP_OUTPUT=$setup" 'packaging\windows\installer.nsi'
+```
+
+Adjust `$nsis` if NSIS is installed elsewhere, and `$dist` if a different
+PyInstaller output directory was used. Do not overwrite an installer that is
+in use; choose a different `$outputDir` for retained builds.
+
+The installer installs for the current user without administrator rights and
+defaults to `Documents\SimFleet Studio 0.1.0`. It creates Start menu shortcuts
+and offers an optional desktop shortcut. It does not support in-place upgrades
+or multiple installations of version 0.1.0; uninstall the existing 0.1.0 copy
+before reinstalling it. Other versions can use the same local application data
+directory; back up existing scenarios and results before testing a new version.
+
+Close Studio before uninstalling. The uninstaller removes **all** contents of
+the installation's `app` directory, including files added there manually. Do
+not store personal files there. Scenarios and results in local application
+data are not removed. Test installation and uninstallation in a dedicated
+directory before distributing any installer.
+
+Windows application-control policies can block an unsigned executable. A
+successful local build does not guarantee that it will run on other devices.
+Consult the device administrator and applicable distribution requirements.
