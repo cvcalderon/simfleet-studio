@@ -1,16 +1,22 @@
 # SimFleet Studio
 
-SimFleet Studio is a local web application for configuring and running
-educational multi-agent simulations with SimFleet. It provides a browser
-interface for creating scenarios, managing a local SPADE XMPP server,
-monitoring simulations and exploring results.
+SimFleet Studio is a software tool designed to support learning, research and the evaluation of operational policies and strategies in academic and professional contexts related to mobility, transport and logistics.
+
+Built on the SimFleet framework and the SPADE multi-agent platform, it provides an integrated web-based environment for configuring, executing, visualising and analysing multi-agent simulations. Its graphical interface simplifies the design and management of simulation experiments without requiring programming knowledge for routine operation.
+
+SimFleet Studio facilitates reproducible experimentation, simulation-based learning and the comparative analysis of fleet allocation strategies.
 
 ## Features
 
-- Create and edit scenarios, including transport agents and customers on a map.
-- Import and export scenario configurations as JSON.
-- Start and stop the SPADE server and run simulations from the interface.
-- Inspect run history and download results in Excel format.
+- Graphical configuration of georeferenced simulation scenarios.
+- Generation, parameterisation and management of transport and customer agents.
+- Import and export of scenario configurations in JSON format.
+- Experimentation with alternative fleet allocation strategies: Minimum Estimated - Time, Minimum Workload and Epsilon Constraint.
+- Integrated management of the simulation engine and SPADE XMPP communication server.
+- Simulation execution, monitoring and visualisation.
+- Scenario management and experiment history.
+- Statistical analysis and interactive visualisation of performance indicators.
+- Export of results in Excel and structured research data formats.
 
 ## Installation
 
